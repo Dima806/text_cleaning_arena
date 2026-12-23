@@ -8,7 +8,7 @@ That gap is the whole story. Text cleaning is the most ritualized step in applie
 
 ![Retrieval nDCG by pipeline, BM25 versus dense](outputs/figures/nb05_retrieval_ndcg.png)
 
-*Source: author*
+
 
 Before anything else, two definitions, because the rest leans on them. **A pipeline here is a named bundle of cleaning steps.** I used four of them. `none` is the raw text. `minimal` fixes whitespace and unicode and nothing else. `standard` is the common tutorial recipe: lowercase, remove stopwords, lemmatize. `aggressive` is the kitchen sink: everything in standard plus stemming and number removal. **Every accuracy number below is cross-validated**, which means the data is cut into five parts, the model trains on four and is scored on the fifth, five times over, so a single lucky split cannot flatter the result.
 
@@ -20,7 +20,7 @@ You can watch the shrinkage happen. On my sentiment corpus, removing stopwords c
 
 ![Vocabulary reduction by cleaning step](outputs/figures/nb01_vocab_reduction_by_step.png)
 
-*Source: author*
+
 
 That is the case for cleaning, and it is a real case, for a model that counts words. The trouble is that the models most people reach for now do not count words. A modern sentence encoder was pretrained on raw text, casing and stopwords and punctuation included, and it learned to use all of it. Feeding it text that has been lowercased and stripped of stopwords hands it a degraded copy of exactly the input it was trained to read.
 
@@ -40,7 +40,7 @@ The negation case is not a one-off. Across the sentiment corpus, the `standard` 
 
 ![Negations deleted from the sentiment corpus by each pipeline](outputs/figures/nb02_negations_removed_by_pipeline.png)
 
-*Source: author*
+
 
 Stemming adds a quieter kind of damage. The `aggressive` version of the same sentence is `releas appl vision pro flop would doubt`. The stemmer has chopped `release` to `releas` and `Apple` to `appl`, neither of which is a real word. A bag-of-words model does not care, since `releas` is just a column. A transformer's tokenizer does care, because it splits those non-words into odd little pieces it never saw during pretraining, and the representation gets worse.
 
@@ -58,13 +58,13 @@ I expected the classification arena to show cleaning helping the bag-of-words mo
 
 ![Sentiment, macro-F1 by pipeline and model](outputs/figures/nb04_arena_sentiment.png)
 
-*Source: author*
+
 
 On sentiment, the transformer scored a perfect 1.0 on raw and minimal text, dropped to 0.99 under standard cleaning, and fell to 0.96 under the aggressive pipeline. The bag-of-words model started lower, at 0.99, and also finished at 0.96 under aggressive. The ordering is the same for both: raw at the top, aggressive at the bottom. The topic task tells a sharper version of it. The transformer stayed at 1.0 for three of the four pipelines and only slipped, to 0.92, under the aggressive one, while the bag-of-words model fell from 0.76 on raw text to 0.65 once cleaning kicked in.
 
 ![Topic, macro-F1 by pipeline and model](outputs/figures/nb04_arena_topic.png)
 
-*Source: author*
+
 
 The honest summary is that the aggressive pipeline, the one most tutorials actually ship, was the worst choice in every cell of the grid, and raw or minimal was the best choice in every cell. Cleaning did the least harm on the topic task, where a document's subject survives being stemmed and de-stopworded, and the most harm on sentiment, where negation and tone are the label and the cleaning deletes them.
 
@@ -74,7 +74,7 @@ Pulling it together, the rule is not "never clean." It is that the right amount 
 
 ![A decision framework for text cleaning](outputs/figures/nb06_decision_framework.png)
 
-*Source: author*
+
 
 If you are running a classic bag-of-words or TF-IDF model, standard cleaning is a reasonable starting point. If you are running a transformer or any pretrained model, do the minimum: fix the whitespace and leave the casing, the stopwords, and the punctuation alone. For sparse retrieval with BM25, stemming and normalization help, sometimes enormously. For dense retrieval, feed the raw text the encoder expects. And for any task where a negation or the tone carries the label, do not remove stopwords, because the stopword list will quietly delete the word the label depends on.
 
