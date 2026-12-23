@@ -6,7 +6,7 @@ I gave the same five search queries to two retrieval systems and cleaned the tex
 
 That gap is the whole story. Text cleaning is the most ritualized step in applied NLP. Every tutorial opens the same way: lowercase everything, strip the punctuation, drop the stopwords, stem or lemmatize, delete the numbers. Most of us apply that pipeline on reflex, as a mandatory first step, and almost nobody runs the un-cleaned version next to it to check what it cost. So I built a small benchmark to do exactly that, on a two-core machine with no GPU, and measured four cleaning pipelines against three models on classification and retrieval.
 
-![Retrieval nDCG by pipeline, BM25 versus dense](../outputs/figures/nb05_retrieval_ndcg.png)
+![Retrieval nDCG by pipeline, BM25 versus dense](outputs/figures/nb05_retrieval_ndcg.png)
 
 *Source: author*
 
@@ -18,7 +18,7 @@ The cleaning steps are not arbitrary. They were designed, correctly, for sparse 
 
 You can watch the shrinkage happen. On my sentiment corpus, removing stopwords cut the vocabulary by about 20 percent, from 81 distinct words to 65. Stemming took off another couple of percent. Lowercasing and punctuation stripping and number removal did almost nothing to the vocabulary on this particular text, because the sentences were already simple, which is itself a useful reminder that these steps buy you very different amounts depending on the data in front of you.
 
-![Vocabulary reduction by cleaning step](../outputs/figures/nb01_vocab_reduction_by_step.png)
+![Vocabulary reduction by cleaning step](outputs/figures/nb01_vocab_reduction_by_step.png)
 
 *Source: author*
 
@@ -38,7 +38,7 @@ Read that back. The word `NOT` is gone, because `not` is on every stopword list.
 
 The negation case is not a one-off. Across the sentiment corpus, the `standard` and `aggressive` pipelines deleted 33 negations, one in every sentence that had one. The `none` and `minimal` pipelines deleted zero. This is not a bug in my stopword list. It is the standard English stopword list, and `not`, `no`, and `never` are in it by design, because for a word-counting model those words are low-signal noise. For any task where tone or negation carries the label, they are the signal.
 
-![Negations deleted from the sentiment corpus by each pipeline](../outputs/figures/nb02_negations_removed_by_pipeline.png)
+![Negations deleted from the sentiment corpus by each pipeline](outputs/figures/nb02_negations_removed_by_pipeline.png)
 
 *Source: author*
 
@@ -56,13 +56,13 @@ The dense retriever sat at 1.0 through all of this. It encodes the query and the
 
 I expected the classification arena to show cleaning helping the bag-of-words model, the way the textbooks promise, while it hurt the transformer. On this data it did neither of those cleanly. It took points off both.
 
-![Sentiment, macro-F1 by pipeline and model](../outputs/figures/nb04_arena_sentiment.png)
+![Sentiment, macro-F1 by pipeline and model](outputs/figures/nb04_arena_sentiment.png)
 
 *Source: author*
 
 On sentiment, the transformer scored a perfect 1.0 on raw and minimal text, dropped to 0.99 under standard cleaning, and fell to 0.96 under the aggressive pipeline. The bag-of-words model started lower, at 0.99, and also finished at 0.96 under aggressive. The ordering is the same for both: raw at the top, aggressive at the bottom. The topic task tells a sharper version of it. The transformer stayed at 1.0 for three of the four pipelines and only slipped, to 0.92, under the aggressive one, while the bag-of-words model fell from 0.76 on raw text to 0.65 once cleaning kicked in.
 
-![Topic, macro-F1 by pipeline and model](../outputs/figures/nb04_arena_topic.png)
+![Topic, macro-F1 by pipeline and model](outputs/figures/nb04_arena_topic.png)
 
 *Source: author*
 
@@ -72,7 +72,7 @@ The honest summary is that the aggressive pipeline, the one most tutorials actua
 
 Pulling it together, the rule is not "never clean." It is that the right amount of cleaning depends on the model and the task, and the default is tuned for a model many of us no longer use.
 
-![A decision framework for text cleaning](../outputs/figures/nb06_decision_framework.png)
+![A decision framework for text cleaning](outputs/figures/nb06_decision_framework.png)
 
 *Source: author*
 
